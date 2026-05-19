@@ -1,0 +1,128 @@
+global:
+  security:
+    allowInsecureImages: true
+
+langfuse:
+  logging:
+    level: info
+    format: text
+
+  features:
+    telemetryEnabled: false
+    signUpDisabled: false
+
+  salt:
+    value: "/dRyyTZR1x28bLPn5ph+FK8pUiKQF+lPULVDhhRNZmg="
+  encryptionKey:
+    value: "c1e427afebd4e33cba534d1658c4f758a54125f8224452a4f7b8d540381efe64"
+  nextauth:
+    secret:
+      value: "KMX9SatelH6xEWAdmTQ5O7e9WMvtXR/gvtRWYI+3eRQ="
+    url: "https://langfuse.example.com"
+
+  ingress:
+    enabled: true
+    className: public
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+    hosts:
+      - host: langfuse.example.com
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      enabled: true
+      secretName: langfuse-tls
+
+  deployment:
+    replicas: 1
+
+  web:
+    replicas: 2
+    resources:
+      requests:
+        cpu: "1"
+        memory: "2Gi"
+      limits:
+        cpu: "2"
+        memory: "4Gi"
+    hpa:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 4
+      targetCPUUtilizationPercentage: 50
+
+  worker:
+    replicas: 4
+    resources:
+      requests:
+        cpu: "1"
+        memory: "2Gi"
+      limits:
+        cpu: "2"
+        memory: "4Gi"
+    hpa:
+      enabled: true
+      minReplicas: 4
+      maxReplicas: 12
+      targetCPUUtilizationPercentage: 50
+
+postgresql:
+  deploy: true
+  auth:
+    username: postgres
+    password: "WG2wfPu66AAYragknvwcvON53taKOul"
+    database: postgres_langfuse
+  primary:
+    persistence:
+      enabled: true
+      size: 20Gi
+    resources:
+      requests:
+        cpu: "1"
+        memory: "2Gi"
+      limits:
+        cpu: "2"
+        memory: "4Gi"
+
+redis:
+  deploy: true
+  auth:
+    username: default
+    password: "OnB7HQJjEs3bi36wF66Eum65zj7Y9rtn"
+  primary:
+    extraFlags:
+      - "--maxmemory-policy noeviction"
+    persistence:
+      enabled: true
+      size: 8Gi
+    resources:
+      requests:
+        cpu: "500m"
+        memory: "1Gi"
+      limits:
+        cpu: "1"
+        memory: "2Gi"
+
+clickhouse:
+  deploy: true
+  shards: 1
+  replicaCount: 1
+  auth:
+    username: default
+    password: "6oOAVJee9O1a896OsRU79tMmpJtLCw7U"
+  persistence:
+    enabled: true
+    size: 50Gi
+  resourcesPreset: large
+
+s3:
+  deploy: true
+  bucket: langfuse
+  auth:
+    rootUser: minio
+    rootPassword: "43IxCoJbMIP59rncfsfM1CkwcJFj9tYE"
+  defaultBuckets: langfuse
+  persistence:
+    enabled: true
+    size: 50Gi
